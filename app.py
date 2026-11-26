@@ -27,7 +27,7 @@ SCORING_RULES_FILE = ROOT / "data" / "scoring_rules.csv"
 SIRENE_SIGNALS_FILE = ROOT / "data" / "signaux_sirene.csv"
 SIRENE_NEW_FILE = ROOT / "data" / "nouveaux_signaux_sirene.csv"
 NAF_CHR_FILE = ROOT / "data" / "naf_chr.csv"
-DATA_VERSION = "7.3.0"
+DATA_VERSION = "7.5.0"
 
 STAGES = ["Projet annoncé", "Autorisation", "Travaux", "Recrutement", "Préouverture", "Ouvert", "Reprise", "À vérifier"]
 HORIZONS = ["A — moins de 3 mois", "B — 3 à 6 mois", "C — plus de 6 mois", "D — date inconnue", "E — ouvert récemment", "R — reprise / transformation"]
@@ -192,7 +192,7 @@ with st.container(border=True):
     u1, u2, u3, u4 = st.columns(4)
     u1.metric("Version des données", metadata_map.get("version_application", "V5.1"))
     u2.metric("Dernier signal intégré", metadata_map.get("dernier_signal_publication", "N/D"))
-    u3.metric("Dernier balayage", metadata_map.get("dernier_balayage_territorial", "N/D"))
+    u3.metric("Dernière recherche ciblée", metadata_map.get("derniere_recherche_ciblee", "N/D"))
     u4.metric("Veille automatique", metadata_map.get("actualisation_automatique", "Hebdomadaire"))
     st.caption(
         "La veille GitHub Actions recherche de nouveaux signaux chaque lundi. "
@@ -208,7 +208,7 @@ with st.sidebar:
     contact_only = st.checkbox("Avec contact identifié uniquement", value=False)
     search = st.text_input("Recherche libre", placeholder="rooftop, Cannes, hôtel…")
     st.divider()
-    st.caption("V7.3 · contacts publics sourcés, créations SIRENE et veille hebdomadaire.")
+    st.caption("V7.5 · contacts publics sourcés, créations SIRENE et veille hebdomadaire.")
 
 filtered = df[
     df["departement"].isin(departments)

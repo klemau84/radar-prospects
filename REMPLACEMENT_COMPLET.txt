@@ -1,1 +1,1 @@
-Conserver .git uniquement. Remplacer les autres fichiers par ceux du ZIP. Commit : Radar V7.4 - prospects novembre 2026 + veille isolée
+V7.5 : conserver .git et data/auto/ si présent, remplacer les autres fichiers par le ZIP. Commit : Radar V7.5 - veille 26 novembre.
