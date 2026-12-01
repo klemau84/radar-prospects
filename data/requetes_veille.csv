@@ -1,14 +1,41 @@
-﻿territoire,zone,requete,theme,priorite
+territoire,zone,requete,theme,priorite
+83,Toulon,"""Toulon"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Toulon,"""Toulon"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,La Seyne-sur-Mer,"""La Seyne-sur-Mer"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,La Seyne-sur-Mer,"""La Seyne-sur-Mer"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Six-Fours-les-Plages,"""Six-Fours-les-Plages"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Six-Fours-les-Plages,"""Six-Fours-les-Plages"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Ollioules,"""Ollioules"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Ollioules,"""Ollioules"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,La Garde,"""La Garde"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,La Garde,"""La Garde"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,La Valette-du-Var,"""La Valette-du-Var"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,La Valette-du-Var,"""La Valette-du-Var"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Sanary-sur-Mer,"""Sanary-sur-Mer"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Sanary-sur-Mer,"""Sanary-sur-Mer"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Saint-Mandrier-sur-Mer,"""Saint-Mandrier-sur-Mer"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Saint-Mandrier-sur-Mer,"""Saint-Mandrier-sur-Mer"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Le Pradet,"""Le Pradet"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Le Pradet,"""Le Pradet"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,La Crau,"""La Crau"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,La Crau,"""La Crau"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Carqueiranne,"""Carqueiranne"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Carqueiranne,"""Carqueiranne"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Le Revest-les-Eaux,"""Le Revest-les-Eaux"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Le Revest-les-Eaux,"""Le Revest-les-Eaux"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Bandol,"""Bandol"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Bandol,"""Bandol"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Saint-Cyr-sur-Mer,"""Saint-Cyr-sur-Mer"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Saint-Cyr-sur-Mer,"""Saint-Cyr-sur-Mer"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Hyères,"""Hyères"" (restaurant OR bar OR hôtel) (ouverture OR recrutement OR travaux)",Préouverture,1
+83,Hyères,"""Hyères"" (restaurant OR plage OR hôtel) (concession OR permis OR reprise OR BODACC)",Administratif,1
+83,Toulon,"""Toulon"" restaurant préouverture recrutement chef",Recrutement,1
+83,La Seyne-sur-Mer,"""La Seyne-sur-Mer"" restaurant préouverture recrutement chef",Recrutement,1
 06,Alpes-Maritimes,"""ouverture"" restaurant OR hôtel OR bar Alpes-Maritimes",CHR général,1
 06,Nice,"""ouverture"" restaurant OR bar OR rooftop Nice",Nice,1
 06,Cannes,"""ouverture"" restaurant OR hôtel OR plage Cannes",Cannes,1
 06,Antibes,"""ouverture"" restaurant OR hôtel OR bar Antibes",Antibes,1
 06,Menton,"""ouverture"" restaurant OR hôtel OR bar Menton",Menton,1
 83,Var,"""ouverture"" restaurant OR hôtel OR bar Var",CHR général,1
-83,Toulon,"""ouverture"" restaurant OR bar OR hôtel Toulon",Toulon,1
 83,Saint-Tropez,"""ouverture"" restaurant OR plage OR hôtel Saint-Tropez",Saint-Tropez,1
-83,Hyères,"""ouverture"" restaurant OR plage OR hôtel Hyères",Hyères,1
 83,Fréjus Saint-Raphaël,"""ouverture"" restaurant OR hôtel Fréjus Saint-Raphaël",Est Var,1
-MC,Monaco,"""ouverture"" restaurant OR hôtel OR bar Monaco",Monaco,1
-06-83-MC,Région,"""permis de construire"" hôtel OR restaurant Côte d’Azur",Urbanisme,2
-06-83-MC,Région,"recrute ""responsable de bar"" OR ""chef de rang"" ouverture Côte d’Azur",Recrutement,2

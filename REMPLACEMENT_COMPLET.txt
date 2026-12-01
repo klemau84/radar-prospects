@@ -1,1 +1,1 @@
-V7.5 : conserver .git et data/auto/ si présent, remplacer les autres fichiers par le ZIP. Commit : Radar V7.5 - veille 26 novembre.
+Conserver .git et data/auto/ ; synchroniser le dépôt avant remplacement. Commit : Radar V7.6 - priorité Toulon. Les 10 pistes sont à vérifier, pas des ouvertures confirmées. 32 requêtes RSS locales sur 40.

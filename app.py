@@ -199,8 +199,11 @@ with st.container(border=True):
         "Ces signaux restent à qualifier avant d'entrer dans la base des prospects."
     )
 
+BASSIN_TOULON = ['Toulon', 'La Seyne-sur-Mer', 'Six-Fours-les-Plages', 'Ollioules', 'La Garde', 'La Valette-du-Var', 'Sanary-sur-Mer', 'Saint-Mandrier-sur-Mer', 'Le Pradet', 'La Crau', 'Carqueiranne', 'Le Revest-les-Eaux', 'Bandol', 'Saint-Cyr-sur-Mer', 'Hyères']
+
 with st.sidebar:
     st.header("Filtres")
+    bassin = st.radio("Périmètre", ["Bassin toulonnais", "Tous les territoires"], index=0)
     departments = st.multiselect("Territoire", ["06", "83", "MC"], default=["06", "83", "MC"])
     selected_stages = st.multiselect("Stade", STAGES, default=[s for s in STAGES if s != "Ouvert"])
     selected_horizons = st.multiselect("Horizon", HORIZONS, default=HORIZONS)
@@ -208,7 +211,7 @@ with st.sidebar:
     contact_only = st.checkbox("Avec contact identifié uniquement", value=False)
     search = st.text_input("Recherche libre", placeholder="rooftop, Cannes, hôtel…")
     st.divider()
-    st.caption("V7.5 · contacts publics sourcés, créations SIRENE et veille hebdomadaire.")
+    st.caption("V7.6 · contacts publics sourcés, créations SIRENE et veille hebdomadaire.")
 
 filtered = df[
     df["departement"].isin(departments)
@@ -216,6 +219,8 @@ filtered = df[
     & df["horizon"].isin(selected_horizons)
     & (df["indice_confiance"] >= min_confidence)
 ].copy()
+if bassin == "Bassin toulonnais":
+    filtered = filtered[filtered["commune"].isin(BASSIN_TOULON)]
 if contact_only:
     filtered = filtered[filtered["prospect_id"].isin(set(contacts_df["prospect_id"]))]
 if search:
@@ -236,7 +241,10 @@ tab_dashboard, tab_radar, tab_priority, tab_contacts, tab_intelligence, tab_sire
 
 with tab_dashboard:
     st.subheader("Dernières données intégrées")
-    recent = latest_signals_df.head(5).copy()
+    recent = latest_signals_df.copy()
+    if bassin == "Bassin toulonnais":
+        recent = recent[recent["commune"].isin(BASSIN_TOULON)]
+    recent = recent.head(5)
     if recent.empty:
         st.info("Aucune nouveauté enregistrée.")
     else:
@@ -347,6 +355,9 @@ with tab_products:
 
 
 with tab_priority:
+    st.subheader("Bassin toulonnais — signaux administratifs à vérifier")
+    st.caption("Pistes du 1er décembre : ouverture et annonces individuelles non confirmées. Aucun ajout aux prospects validés.")
+    st.dataframe(pd.read_csv(ROOT / "data" / "a_qualifier_toulon.csv"), hide_index=True, use_container_width=True)
     st.subheader("Priorités commerciales calculées")
     p1, p2, p3, p4 = st.columns(4)
     p1.metric("Urgents", int((priorities_df["priorite"] == "Urgent").sum()))
