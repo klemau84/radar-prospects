@@ -27,7 +27,7 @@ SCORING_RULES_FILE = ROOT / "data" / "scoring_rules.csv"
 SIRENE_SIGNALS_FILE = ROOT / "data" / "signaux_sirene.csv"
 SIRENE_NEW_FILE = ROOT / "data" / "nouveaux_signaux_sirene.csv"
 NAF_CHR_FILE = ROOT / "data" / "naf_chr.csv"
-DATA_VERSION = "7.5.0"
+DATA_VERSION = "7.7.0"
 
 STAGES = ["Projet annoncé", "Autorisation", "Travaux", "Recrutement", "Préouverture", "Ouvert", "Reprise", "À vérifier"]
 HORIZONS = ["A — moins de 3 mois", "B — 3 à 6 mois", "C — plus de 6 mois", "D — date inconnue", "E — ouvert récemment", "R — reprise / transformation"]
@@ -211,7 +211,7 @@ with st.sidebar:
     contact_only = st.checkbox("Avec contact identifié uniquement", value=False)
     search = st.text_input("Recherche libre", placeholder="rooftop, Cannes, hôtel…")
     st.divider()
-    st.caption("V7.6 · contacts publics sourcés, créations SIRENE et veille hebdomadaire.")
+    st.caption("V7.7 · contacts publics sourcés, créations SIRENE et veille hebdomadaire.")
 
 filtered = df[
     df["departement"].isin(departments)
@@ -235,16 +235,29 @@ if search:
     )
     filtered = filtered[mask | filtered["prospect_id"].isin(contact_matches)]
 
+# Les pistes non validées restent distinctes des prospects confirmés.
+pistes = pd.read_csv(ROOT / "data" / "a_qualifier_toulon.csv").fillna("")
+if "83" not in departments or contact_only:
+    pistes = pistes.iloc[0:0]
+if search:
+    pistes = pistes[pistes.astype(str).apply(lambda c: c.str.contains(search, case=False, regex=False)).any(axis=1)]
+pistes = pistes.sort_values(["Priorité", "Date signal"], ascending=[True, False])
+active = filtered[(filtered["stade"] != "Ouvert") & (filtered["date_ouverture_estimee"].isna() | (filtered["date_ouverture_estimee"] >= pd.Timestamp(date.today())))].copy()
+
 tab_dashboard, tab_radar, tab_priority, tab_contacts, tab_intelligence, tab_sirene, tab_coverage, tab_products, tab_archive, tab_import, tab_signals, tab_status, tab_sources, tab_catalogue = st.tabs(
     ["Avant ouverture", "Projets", "À traiter", "Contacts", "Intelligence", "Créations SIRENE", "Couverture territoriale", "Opportunités produits", "Ouverts / archive", "Importer / ajouter", "Signaux hebdo", "État des données", "Sources & requêtes", "Tendances & catalogue"]
 )
 
 with tab_dashboard:
-    st.subheader("Dernières données intégrées")
+    st.subheader("Nouvelles pistes commerciales — bassin toulonnais")
+    st.metric("Pistes à qualifier", len(pistes))
+    st.caption("Signaux administratifs non vérifiés individuellement. Ni ouverture ni date de démarrage confirmées. Les filtres de stade, horizon et confiance des prospects validés ne s’appliquent pas à ces pistes.")
+    st.dataframe(pistes, hide_index=True, use_container_width=True, column_config={"Source à consulter": st.column_config.LinkColumn("Source à consulter")})
+    st.subheader("Dernières données intégrées — projets actifs")
     recent = latest_signals_df.copy()
     if bassin == "Bassin toulonnais":
         recent = recent[recent["commune"].isin(BASSIN_TOULON)]
-    recent = recent.head(5)
+    recent = recent[recent["etablissement"].isin(active["etablissement"])].head(5)
     if recent.empty:
         st.info("Aucune nouveauté enregistrée.")
     else:
@@ -259,14 +272,14 @@ with tab_dashboard:
             )
 
     c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Projets visibles", len(filtered))
-    c2.metric("Ouvertures < 3 mois", int((filtered["horizon"] == HORIZONS[0]).sum()))
-    c3.metric("En travaux / recrutement", int(filtered["stade"].isin(["Travaux", "Recrutement", "Préouverture"]).sum()))
-    c4.metric("Confiance moyenne", f"{filtered['indice_confiance'].mean():.0f}%" if len(filtered) else "—")
-    c5.metric("Avec contact", int(filtered["prospect_id"].isin(set(contacts_df["prospect_id"])).sum()))
+    c1.metric("Projets actifs visibles", len(active))
+    c2.metric("Ouvertures < 3 mois", int((active["horizon"] == HORIZONS[0]).sum()))
+    c3.metric("En travaux / recrutement", int(active["stade"].isin(["Travaux", "Recrutement", "Préouverture"]).sum()))
+    c4.metric("Confiance moyenne", f"{active['indice_confiance'].mean():.0f}%" if len(active) else "—")
+    c5.metric("Avec contact", int(active["prospect_id"].isin(set(contacts_df["prospect_id"])).sum()))
 
     st.subheader("À traiter en priorité")
-    priority = filtered.sort_values(["indice_confiance", "date_publication"], ascending=[False, False]).head(6)
+    priority = active.sort_values(["indice_confiance", "date_publication"], ascending=[False, False]).head(6)
     if priority.empty:
         st.info("Aucun signal ne correspond aux filtres.")
     for _, row in priority.iterrows():
@@ -290,10 +303,10 @@ with tab_dashboard:
     left, right = st.columns(2)
     with left:
         st.subheader("Par stade")
-        st.bar_chart(filtered["stade"].value_counts())
+        st.bar_chart(active["stade"].value_counts())
     with right:
         st.subheader("Par niche")
-        st.bar_chart(filtered["niche"].value_counts().head(10))
+        st.bar_chart(active["niche"].value_counts().head(10))
 
 with tab_radar:
     st.subheader("Projets avant ouverture")
@@ -557,6 +570,9 @@ with tab_coverage:
     st.download_button("Télécharger la couverture", cov.to_csv(index=False).encode("utf-8-sig"), "couverture_06_83_monaco.csv", "text/csv")
 
 with tab_archive:
+    st.subheader("Dates d’ouverture dépassées — statut à revalider")
+    overdue = df[(df["stade"] != "Ouvert") & (df["date_ouverture_estimee"] < pd.Timestamp(date.today()))]
+    st.dataframe(overdue[["etablissement", "commune", "stade", "date_ouverture_estimee", "source_url"]], hide_index=True, use_container_width=True)
     st.subheader("Établissements déjà ouverts")
     st.caption("Ces lignes sont conservées pour mémoire mais ne figurent plus dans les priorités commerciales.")
     archive = df[df["stade"] == "Ouvert"].sort_values("date_ouverture_estimee", ascending=False)
