@@ -27,7 +27,7 @@ SCORING_RULES_FILE = ROOT / "data" / "scoring_rules.csv"
 SIRENE_SIGNALS_FILE = ROOT / "data" / "signaux_sirene.csv"
 SIRENE_NEW_FILE = ROOT / "data" / "nouveaux_signaux_sirene.csv"
 NAF_CHR_FILE = ROOT / "data" / "naf_chr.csv"
-DATA_VERSION = "7.7.0"
+DATA_VERSION = "7.8.0"
 
 STAGES = ["Projet annoncé", "Autorisation", "Travaux", "Recrutement", "Préouverture", "Ouvert", "Reprise", "À vérifier"]
 HORIZONS = ["A — moins de 3 mois", "B — 3 à 6 mois", "C — plus de 6 mois", "D — date inconnue", "E — ouvert récemment", "R — reprise / transformation"]
@@ -201,9 +201,17 @@ with st.container(border=True):
 
 BASSIN_TOULON = ['Toulon', 'La Seyne-sur-Mer', 'Six-Fours-les-Plages', 'Ollioules', 'La Garde', 'La Valette-du-Var', 'Sanary-sur-Mer', 'Saint-Mandrier-sur-Mer', 'Le Pradet', 'La Crau', 'Carqueiranne', 'Le Revest-les-Eaux', 'Bandol', 'Saint-Cyr-sur-Mer', 'Hyères']
 
+today = pd.Timestamp(date.today())
+df = df.copy()
+dates = df["date_ouverture_estimee"]
+upcoming = dates.ge(today) & df["stade"].ne("Ouvert")
+df.loc[upcoming, "horizon"] = HORIZONS[2]
+df.loc[upcoming & dates.le(today + pd.DateOffset(months=6)), "horizon"] = HORIZONS[1]
+df.loc[upcoming & dates.lt(today + pd.DateOffset(months=3)), "horizon"] = HORIZONS[0]
+
 with st.sidebar:
     st.header("Filtres")
-    bassin = st.radio("Périmètre", ["Bassin toulonnais", "Tous les territoires"], index=0)
+    bassin = st.radio("Périmètre", ["Bassin toulonnais", "Tous les territoires"], index=1)
     departments = st.multiselect("Territoire", ["06", "83", "MC"], default=["06", "83", "MC"])
     selected_stages = st.multiselect("Stade", STAGES, default=[s for s in STAGES if s != "Ouvert"])
     selected_horizons = st.multiselect("Horizon", HORIZONS, default=HORIZONS)
@@ -211,7 +219,7 @@ with st.sidebar:
     contact_only = st.checkbox("Avec contact identifié uniquement", value=False)
     search = st.text_input("Recherche libre", placeholder="rooftop, Cannes, hôtel…")
     st.divider()
-    st.caption("V7.7 · contacts publics sourcés, créations SIRENE et veille hebdomadaire.")
+    st.caption("V7.8 · contacts publics sourcés, créations SIRENE et veille hebdomadaire.")
 
 filtered = df[
     df["departement"].isin(departments)
@@ -224,11 +232,11 @@ if bassin == "Bassin toulonnais":
 if contact_only:
     filtered = filtered[filtered["prospect_id"].isin(set(contacts_df["prospect_id"]))]
 if search:
-    mask = filtered.astype(str).apply(lambda col: col.str.contains(search, case=False, na=False)).any(axis=1)
+    mask = filtered.astype(str).apply(lambda col: col.str.contains(search, case=False, na=False, regex=False)).any(axis=1)
     contact_matches = set(
         contacts_df.loc[
             contacts_df.astype(str).apply(
-                lambda col: col.str.contains(search, case=False, na=False)
+                lambda col: col.str.contains(search, case=False, na=False, regex=False)
             ).any(axis=1),
             "prospect_id",
         ]
@@ -249,6 +257,20 @@ tab_dashboard, tab_radar, tab_priority, tab_contacts, tab_intelligence, tab_sire
 )
 
 with tab_dashboard:
+    st.subheader("Plan de relance")
+    plan = filtered[filtered["stade"] != "Ouvert"].copy()
+    plan["Action"] = "Identifier un contact"
+    plan.loc[plan["prospect_id"].isin(contacts_df["prospect_id"]), "Action"] = "Contacter"
+    plan.loc[plan["date_ouverture_estimee"].lt(today), "Action"] = "Revalider la date"
+    plan = plan.sort_values(["date_ouverture_estimee", "indice_confiance"], ascending=[True, False])
+    action = st.radio("Action commerciale", ["Toutes", "Contacter", "Identifier un contact", "Revalider la date"], horizontal=True)
+    if action != "Toutes":
+        plan = plan[plan["Action"] == action]
+    plan = plan.merge(contacts_df.drop_duplicates("prospect_id")[["prospect_id", "type_contact", "telephone", "email"]], how="left", on="prospect_id")
+    plan = plan[["Action", "etablissement", "commune", "date_ouverture_estimee", "type_contact", "telephone", "email", "source_url"]]
+    st.caption(f"{len(plan)} projet(s) · Dates estimées. Un contact peut être un standard.")
+    st.dataframe(plan, hide_index=True, use_container_width=True, column_config={"source_url": st.column_config.LinkColumn("Source"), "date_ouverture_estimee": st.column_config.DateColumn("Ouverture estimée", format="DD/MM/YYYY")})
+    st.download_button("Exporter les relances", plan.to_csv(index=False, sep=";").encode("utf-8-sig"), "relances.csv", "text/csv")
     st.subheader("Nouvelles pistes commerciales — bassin toulonnais")
     st.metric("Pistes à qualifier", len(pistes))
     st.caption("Signaux administratifs non vérifiés individuellement. Ni ouverture ni date de démarrage confirmées. Les filtres de stade, horizon et confiance des prospects validés ne s’appliquent pas à ces pistes.")
