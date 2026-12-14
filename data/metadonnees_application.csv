@@ -1,13 +1,13 @@
-﻿cle,valeur
-date_generation_utc,2026-11-26T07:04:00Z
+cle,valeur
+date_generation_utc,2026-12-14T07:16:59.983656+00:00
 actualisation_automatique,Hebdomadaire
 mode_actualisation,Remplacement des fichiers du dépôt
 dernier_signal_publication,2026-11-20
 dernier_balayage_territorial,2026-07-13
-nombre_prospects,48
-nombre_projets_avant_ouverture,14
-nombre_contacts,12
-nombre_prospects_avec_contact,12
+nombre_prospects,52
+nombre_projets_avant_ouverture,19
+nombre_contacts,13
+nombre_prospects_avec_contact,13
 nombre_territoires,3
 nombre_communes_suivies,52
 nombre_gammes_analysees,14
@@ -18,7 +18,7 @@ erreurs_dernier_passage,0
 moteur_scoring,Actif
 moteur_fusion,Actif
 nombre_prospects_scores,48
-version_application,V7.7
+version_application,V7.9
 source_sirene,Active après premier workflow
 codes_naf_surveilles,8
-derniere_recherche_ciblee,2026-12-01
+derniere_recherche_ciblee,2026-12-14

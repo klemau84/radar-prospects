@@ -1,10 +1,12 @@
-# Radar CHR V7.8
+# Radar CHR V7.9 — bassin toulonnais
 
-Depuis ce dossier, avec Python et une connexion Internet pour les dépendances
+Revue ciblée du 14 décembre 2026. Le plan de relance place Toulon en tête. Pour voir les autres secteurs, choisir « Tous les territoires ».
+
+Mama Shelter est annoncé pour fin 2027. Les trois concessions de Hyères et La Seyne sont des pistes à qualifier pour la saison. Les contacts administratifs servent à identifier les exploitants. Les dix pistes historiques restent à vérifier séparément. Les scores historiques ne couvrent pas les quatre nouvelles fiches.
+
+Les 19 dossiers non classés ouverts comprennent des concessions. Une date vide signifie que le jour précis est inconnu. La date de recherche est distincte de la publication des sources.
+
+## Démarrage
 
     python -m pip install -r requirements.txt
     python -m streamlit run app.py
-
-Le plan de relance ouvre tous les territoires. Les dates dépassées sont à revalider même si un contact existe. Les horizons futurs sont recalculés à chaque affichage. Les 10 pistes de Toulon restent distinctes des 48 fiches. Les données proviennent de la V7.7 sans nouvelle enquête.
-
-Radar.html est un aperçu autonome figé des données. Les filtres et exports fonctionnent hors ligne. Les modifications de la base Streamlit ne se répercutent pas dans cet aperçu.
