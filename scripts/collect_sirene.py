@@ -64,6 +64,8 @@ def parse_results(payload, department, naf_code, naf_label):
     return rows
 
 def main():
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    NEW_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     rules = pd.read_csv(NAF_FILE)
     rules = rules[rules["actif"] == 1]
     previous = safe_read(OUTPUT)
@@ -117,8 +119,9 @@ def main():
         "total_signaux": len(merged),
         "erreurs": errors,
     }
-    (DATA / "statut_sirene.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUTPUT.parent / "statut_sirene.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(status, ensure_ascii=False))
+    return errors
 
 if __name__ == "__main__":
     main()

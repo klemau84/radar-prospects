@@ -1,12 +1,25 @@
-# Radar CHR V7.9 — bassin toulonnais
+# Radar CHR — V7.8 Toulon
 
-Revue ciblée du 14 décembre 2026. Le plan de relance place Toulon en tête. Pour voir les autres secteurs, choisir « Tous les territoires ».
+La V7.8 crée le dossier des sorties au premier lancement, publie également les
+nouveaux fichiers non suivis, et lit les résultats automatiques dans Streamlit.
+Les requêtes, les prospects, les contacts et les repères Toulon de la V7.7
+sont conservés. Voir `REMPLACEMENT_COMPLET.txt` pour l'installation.
 
-Mama Shelter est annoncé pour fin 2027. Les trois concessions de Hyères et La Seyne sont des pistes à qualifier pour la saison. Les contacts administratifs servent à identifier les exploitants. Les dix pistes historiques restent à vérifier séparément. Les scores historiques ne couvrent pas les quatre nouvelles fiches.
+Cette version ajoute une base de contacts professionnels publics reliée aux prospects par `prospect_id`.
 
-Les 19 dossiers non classés ouverts comprennent des concessions. Une date vide signifie que le jour précis est inconnu. La date de recherche est distincte de la publication des sources.
+## Nouveautés V7.3
 
-## Démarrage
+- nouvel onglet **Contacts** avec nom, fonction, organisation, téléphone, e-mail, source et fiabilité ;
+- filtre **Avec contact identifié uniquement** dans la barre latérale ;
+- coordonnées principales visibles dans le tableau des projets et les priorités ;
+- liste automatique des prospects dont le contact reste à identifier ;
+- export CSV et ajout manuel pendant la session Streamlit ;
+- conservation des contacts dans `data/contacts.csv`, séparément de la veille automatisée.
 
-    python -m pip install -r requirements.txt
-    python -m streamlit run app.py
+Les coordonnées proviennent uniquement de sources professionnelles publiques. Un numéro de standard, un contact presse ou une autorité administrative ne sont pas considérés automatiquement comme décideurs achats. Le champ `type_contact` et les notes précisent cette distinction.
+
+La détection SIRENE reste active pour les créations CHR récentes du 06 et du 83. Aucun signal n'est converti automatiquement en prospect.
+
+Génération UTC : 2026-08-02
+
+V7.7 : pistes Toulon visibles en accueil, projets ouverts exclus et dates dépassées à revalider.

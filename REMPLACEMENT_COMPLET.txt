@@ -1,1 +1,17 @@
-Conserver .git et data/auto/ ; synchroniser le dépôt avant remplacement. Commit : Radar V7.6 - priorité Toulon. Les 10 pistes sont à vérifier, pas des ouvertures confirmées. 32 requêtes RSS locales sur 40.
+RADAR CHR — V7.8 TOULON
+
+1. Dans GitHub Desktop, ouvrir radar-prospects sur main et synchroniser le dépôt.
+2. Décompresser ce ZIP dans un dossier séparé.
+3. Copier tout le contenu décompressé dans le dossier du dépôt existant et accepter
+   le remplacement des fichiers de même nom. Ne rien supprimer : conserver .git,
+   les fichiers supplémentaires et data/auto si ce dossier existe.
+   Important : copier aussi le dossier .github fourni dans le ZIP.
+   Si des données de production ont été modifiées depuis la V7.7, garder les versions
+   actuelles des CSV de data ; seule la métadonnée de version est modifiée par ce ZIP.
+4. Dans GitHub Desktop : Commit to main, puis Push origin.
+   Message conseillé : Radar V7.8 - fiabiliser la veille hebdomadaire
+5. Sur GitHub : Actions > Veille hebdomadaire Radar CHR > Run workflow > main.
+   Ne pas relancer l'ancien run : il utiliserait l'ancien commit.
+
+Les nouveaux signaux restent à qualifier. Les prospects et contacts validés ne
+sont jamais écrasés par le workflow. Les sorties sont écrites dans data/auto.

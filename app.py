@@ -8,6 +8,7 @@ import streamlit as st
 
 
 ROOT = Path(__file__).parent
+AUTO = ROOT / "data" / "auto"
 DATA_FILE = ROOT / "data" / "prospects.csv"
 CONTACTS_FILE = ROOT / "data" / "contacts.csv"
 PRODUCT_FILE = ROOT / "data" / "opportunites_produits.csv"
@@ -27,7 +28,7 @@ SCORING_RULES_FILE = ROOT / "data" / "scoring_rules.csv"
 SIRENE_SIGNALS_FILE = ROOT / "data" / "signaux_sirene.csv"
 SIRENE_NEW_FILE = ROOT / "data" / "nouveaux_signaux_sirene.csv"
 NAF_CHR_FILE = ROOT / "data" / "naf_chr.csv"
-DATA_VERSION = "7.9.0"
+DATA_VERSION = "7.8.0"
 
 STAGES = ["Projet annoncé", "Autorisation", "Travaux", "Recrutement", "Préouverture", "Ouvert", "Reprise", "À vérifier"]
 HORIZONS = ["A — moins de 3 mois", "B — 3 à 6 mois", "C — plus de 6 mois", "D — date inconnue", "E — ouvert récemment", "R — reprise / transformation"]
@@ -86,11 +87,22 @@ def load_product_opportunities() -> pd.DataFrame:
 def load_territories() -> pd.DataFrame:
     return pd.read_csv(TERRITORY_FILE, dtype={"territoire": str})
 
+def load_auto_or_seed(auto_name: str, seed: Path, **kwargs) -> pd.DataFrame:
+    auto_file = AUTO / auto_name
+    return pd.read_csv(auto_file if auto_file.is_file() else seed, **kwargs)
+
 def load_metadata() -> pd.DataFrame:
-    return pd.read_csv(METADATA_FILE)
+    seed = pd.read_csv(METADATA_FILE)
+    generated = AUTO / "metadonnees_veille.csv"
+    if not generated.is_file():
+        return seed
+    # Keep manual coverage and release metadata distinct from the latest run.
+    auto = pd.read_csv(generated)
+    auto = auto.loc[auto["cle"] != "version_application"]
+    return pd.concat([seed, auto], ignore_index=True).drop_duplicates("cle", keep="last")
 
 def load_data_status() -> pd.DataFrame:
-    return pd.read_csv(DATA_STATUS_FILE)
+    return load_auto_or_seed("etat_donnees_veille.csv", DATA_STATUS_FILE)
 
 def load_zone_status() -> pd.DataFrame:
     return pd.read_csv(ZONE_STATUS_FILE, dtype={"territoire": str})
@@ -99,13 +111,17 @@ def load_latest_signals() -> pd.DataFrame:
     return pd.read_csv(LATEST_FILE, dtype={"departement": str})
 
 def load_update_history() -> pd.DataFrame:
-    return pd.read_csv(UPDATE_HISTORY_FILE)
+    seed = pd.read_csv(UPDATE_HISTORY_FILE)
+    generated = AUTO / "historique_veille.csv"
+    if not generated.is_file():
+        return seed
+    return pd.concat([seed, pd.read_csv(generated)], ignore_index=True).drop_duplicates()
 
 def load_weekly_signals() -> pd.DataFrame:
-    return pd.read_csv(WEEKLY_SIGNALS_FILE, dtype={"territoire": str})
+    return load_auto_or_seed("signaux_hebdo.csv", WEEKLY_SIGNALS_FILE, dtype={"territoire": str})
 
 def load_new_signals() -> pd.DataFrame:
-    return pd.read_csv(NEW_SIGNALS_FILE, dtype={"territoire": str})
+    return load_auto_or_seed("nouveaux_signaux.csv", NEW_SIGNALS_FILE, dtype={"territoire": str})
 
 def load_scores() -> pd.DataFrame:
     return pd.read_csv(SCORES_FILE, dtype={"departement": str})
@@ -123,10 +139,10 @@ def load_scoring_rules() -> pd.DataFrame:
     return pd.read_csv(SCORING_RULES_FILE)
 
 def load_sirene_signals() -> pd.DataFrame:
-    return pd.read_csv(SIRENE_SIGNALS_FILE, dtype=str).fillna("")
+    return load_auto_or_seed("signaux_sirene.csv", SIRENE_SIGNALS_FILE, dtype=str).fillna("")
 
 def load_sirene_new() -> pd.DataFrame:
-    return pd.read_csv(SIRENE_NEW_FILE, dtype=str).fillna("")
+    return load_auto_or_seed("nouveaux_signaux_sirene.csv", SIRENE_NEW_FILE, dtype=str).fillna("")
 
 def load_naf_chr() -> pd.DataFrame:
     return pd.read_csv(NAF_CHR_FILE)
@@ -190,7 +206,7 @@ st.caption("Détecter les ouvertures, reprises et nouveaux concepts avant leur p
 
 with st.container(border=True):
     u1, u2, u3, u4 = st.columns(4)
-    u1.metric("Application", "V" + DATA_VERSION.rsplit(".", 1)[0])
+    u1.metric("Version des données", metadata_map.get("version_application", "V5.1"))
     u2.metric("Dernier signal intégré", metadata_map.get("dernier_signal_publication", "N/D"))
     u3.metric("Dernière recherche ciblée", metadata_map.get("derniere_recherche_ciblee", "N/D"))
     u4.metric("Veille automatique", metadata_map.get("actualisation_automatique", "Hebdomadaire"))
@@ -200,14 +216,6 @@ with st.container(border=True):
     )
 
 BASSIN_TOULON = ['Toulon', 'La Seyne-sur-Mer', 'Six-Fours-les-Plages', 'Ollioules', 'La Garde', 'La Valette-du-Var', 'Sanary-sur-Mer', 'Saint-Mandrier-sur-Mer', 'Le Pradet', 'La Crau', 'Carqueiranne', 'Le Revest-les-Eaux', 'Bandol', 'Saint-Cyr-sur-Mer', 'Hyères']
-
-today = pd.Timestamp(date.today())
-df = df.copy()
-dates = df["date_ouverture_estimee"]
-upcoming = dates.ge(today) & df["stade"].ne("Ouvert")
-df.loc[upcoming, "horizon"] = HORIZONS[2]
-df.loc[upcoming & dates.le(today + pd.DateOffset(months=6)), "horizon"] = HORIZONS[1]
-df.loc[upcoming & dates.lt(today + pd.DateOffset(months=3)), "horizon"] = HORIZONS[0]
 
 with st.sidebar:
     st.header("Filtres")
@@ -219,7 +227,7 @@ with st.sidebar:
     contact_only = st.checkbox("Avec contact identifié uniquement", value=False)
     search = st.text_input("Recherche libre", placeholder="rooftop, Cannes, hôtel…")
     st.divider()
-    st.caption("V7.9 · contacts publics sourcés, créations SIRENE et veille hebdomadaire.")
+    st.caption("V7.8 · contacts publics sourcés, créations SIRENE et veille hebdomadaire.")
 
 filtered = df[
     df["departement"].isin(departments)
@@ -232,11 +240,11 @@ if bassin == "Bassin toulonnais":
 if contact_only:
     filtered = filtered[filtered["prospect_id"].isin(set(contacts_df["prospect_id"]))]
 if search:
-    mask = filtered.astype(str).apply(lambda col: col.str.contains(search, case=False, na=False, regex=False)).any(axis=1)
+    mask = filtered.astype(str).apply(lambda col: col.str.contains(search, case=False, na=False)).any(axis=1)
     contact_matches = set(
         contacts_df.loc[
             contacts_df.astype(str).apply(
-                lambda col: col.str.contains(search, case=False, na=False, regex=False)
+                lambda col: col.str.contains(search, case=False, na=False)
             ).any(axis=1),
             "prospect_id",
         ]
@@ -257,40 +265,12 @@ tab_dashboard, tab_radar, tab_priority, tab_contacts, tab_intelligence, tab_sire
 )
 
 with tab_dashboard:
-    st.subheader("Plan de relance · priorité Toulon")
-    st.caption("Revue du 14 décembre 2026 · Les concessions sont des pistes saisonnières. Les dates de publication restent celles des sources.")
-    if bassin == "Bassin toulonnais":
-        st.caption("Pour élargir la recherche, sélectionnez Tous les territoires dans les filtres.")
-    plan = filtered[filtered["stade"] != "Ouvert"].copy()
-    plan["Action"] = "Identifier un contact"
-    plan.loc[plan["prospect_id"].isin(contacts_df["prospect_id"]), "Action"] = "Contacter"
-    plan.loc[plan["date_ouverture_estimee"].lt(today), "Action"] = "Revalider la date"
-    plan = plan.sort_values(["date_ouverture_estimee", "indice_confiance"], ascending=[True, False])
-    plan.loc[plan["prospect_id"] == "P-0050", "Action"] = "Identifier l’exploitant"
-    plan.loc[plan["prospect_id"].isin(["P-0051","P-0052"]), "Action"] = "Préparer la saison"
-    plan = plan.assign(zone=plan["commune"].map(lambda x: 0 if x == "Toulon" else 1 if x in BASSIN_TOULON else 2)).sort_values("zone",kind="stable")
-    action = st.radio("Action commerciale", ["Toutes", "Contacter", "Identifier un contact", "Revalider la date", "Identifier l’exploitant", "Préparer la saison"], horizontal=True)
-    if action != "Toutes":
-        plan = plan[plan["Action"] == action]
-    plan = plan.merge(contacts_df.drop_duplicates("prospect_id")[["prospect_id", "type_contact", "telephone", "email"]], how="left", on="prospect_id")
-    plan = plan[["Action", "etablissement", "commune", "signal", "date_ouverture_estimee", "type_contact", "telephone", "email", "source_url"]]
-    st.caption(f"{len(plan)} projet(s) · Dates estimées. Un contact peut être un standard.")
-    plan = plan.fillna({"telephone":"","email":"","type_contact":""})
-    if not plan.empty:
-        first = plan.iloc[0]
-        with st.container(border=True):
-            st.write("**" + str(first["etablissement"]) + " · " + str(first["commune"]) + "**")
-            st.write(first["signal"])
-            if str(first["source_url"]).startswith("https://"):
-                st.link_button("Voir la source", first["source_url"])
-    st.dataframe(plan, hide_index=True, use_container_width=True, column_config={"source_url": st.column_config.LinkColumn("Source"), "date_ouverture_estimee": st.column_config.DateColumn("Ouverture estimée", format="DD/MM/YYYY")})
-    st.download_button("Exporter les relances", plan.to_csv(index=False, sep=";").encode("utf-8-sig"), "relances.csv", "text/csv")
     st.subheader("Nouvelles pistes commerciales — bassin toulonnais")
     st.metric("Pistes à qualifier", len(pistes))
     st.caption("Signaux administratifs non vérifiés individuellement. Ni ouverture ni date de démarrage confirmées. Les filtres de stade, horizon et confiance des prospects validés ne s’appliquent pas à ces pistes.")
     st.dataframe(pistes, hide_index=True, use_container_width=True, column_config={"Source à consulter": st.column_config.LinkColumn("Source à consulter")})
     st.subheader("Dernières données intégrées — projets actifs")
-    recent = active.sort_values("date_publication", ascending=False).dropna(subset=["date_publication"]).copy()
+    recent = latest_signals_df.copy()
     if bassin == "Bassin toulonnais":
         recent = recent[recent["commune"].isin(BASSIN_TOULON)]
     recent = recent[recent["etablissement"].isin(active["etablissement"])].head(5)
@@ -406,12 +386,8 @@ with tab_products:
 with tab_priority:
     st.subheader("Bassin toulonnais — signaux administratifs à vérifier")
     st.caption("Pistes du 1er décembre : ouverture et annonces individuelles non confirmées. Aucun ajout aux prospects validés.")
-    st.dataframe(pistes, hide_index=True, use_container_width=True)
-    st.subheader("Relances du périmètre sélectionné")
-    st.dataframe(plan, hide_index=True, use_container_width=True)
-    priorities_df = priorities_df[priorities_df["prospect_id"].isin(active["prospect_id"])]
-    st.subheader("Scores historiques disponibles")
-    st.caption("Les nouvelles fiches sans score figurent dans les relances ci-dessus.")
+    st.dataframe(pd.read_csv(ROOT / "data" / "a_qualifier_toulon.csv"), hide_index=True, use_container_width=True)
+    st.subheader("Priorités commerciales calculées")
     p1, p2, p3, p4 = st.columns(4)
     p1.metric("Urgents", int((priorities_df["priorite"] == "Urgent").sum()))
     p2.metric("Prioritaires", int((priorities_df["priorite"] == "Prioritaire").sum()))
@@ -438,25 +414,24 @@ with tab_contacts:
         "Le niveau de fiabilité porte sur la coordonnée, pas sur le pouvoir de décision achats."
     )
 
-    scoped_contacts = contacts_df[contacts_df["prospect_id"].isin(filtered["prospect_id"])]
-    projects_with_contacts = set(scoped_contacts["prospect_id"])
-    preopening = filtered[filtered["stade"] != "Ouvert"].copy()
+    projects_with_contacts = set(contacts_df["prospect_id"])
+    preopening = df[df["stade"] != "Ouvert"].copy()
     k1, k2, k3, k4 = st.columns(4)
     k1.metric("Projets avec contact", preopening["prospect_id"].isin(projects_with_contacts).sum())
-    k2.metric("Personnes nommées", int(scoped_contacts["contact_nom"].ne("").sum()))
-    k3.metric("Téléphones", int(scoped_contacts["telephone"].ne("").sum()))
-    k4.metric("E-mails", int(scoped_contacts["email"].ne("").sum()))
+    k2.metric("Personnes nommées", int(contacts_df["contact_nom"].ne("").sum()))
+    k3.metric("Téléphones", int(contacts_df["telephone"].ne("").sum()))
+    k4.metric("E-mails", int(contacts_df["email"].ne("").sum()))
 
     f1, f2 = st.columns(2)
     contact_types = f1.multiselect(
         "Type de contact",
-        sorted(value for value in scoped_contacts["type_contact"].unique() if value),
+        sorted(value for value in contacts_df["type_contact"].unique() if value),
     )
     reliability = f2.multiselect(
         "Fiabilité",
-        sorted(value for value in scoped_contacts["niveau_fiabilite"].unique() if value),
+        sorted(value for value in contacts_df["niveau_fiabilite"].unique() if value),
     )
-    contact_view = scoped_contacts.copy()
+    contact_view = contacts_df.copy()
     if contact_types:
         contact_view = contact_view[contact_view["type_contact"].isin(contact_types)]
     if reliability:

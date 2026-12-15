@@ -127,11 +127,15 @@ def prospect_changes() -> tuple[int, int]:
     SNAPSHOTS.mkdir(parents=True, exist_ok=True)
     reference = SNAPSHOTS / "prospects_reference.csv"
     current = pd.read_csv(PROSPECTS, dtype={"departement": str})
-    previous = safe_read(reference, dtype={"departement": str})
+    baseline = reference if reference.exists() else DATA / "snapshots" / reference.name
+    previous = safe_read(baseline, dtype={"departement": str})
 
     key = ["etablissement", "commune", "departement"]
     current_keys = set(map(tuple, current[key].fillna("").astype(str).values))
-    previous_keys = set(map(tuple, previous[key].fillna("").astype(str).values))
+    previous_keys = (
+        set(map(tuple, previous[key].fillna("").astype(str).values))
+        if not previous.empty else set()
+    )
 
     added = len(current_keys - previous_keys)
     removed_or_changed = len(previous_keys - current_keys)
@@ -157,7 +161,7 @@ def rebuild_status(new_signal_count: int, errors: list[str]) -> None:
     latest_manual_sweep = territories["derniere_recherche"].max()
 
     metadata = pd.DataFrame([
-        ["version_application", "V7.4"],
+        ["version_application", "V7.8"],
         ["date_generation_utc", NOW_ISO],
         ["actualisation_automatique", "Hebdomadaire"],
         ["dernier_passage_automatique_utc", NOW_ISO],
@@ -195,7 +199,7 @@ def append_history(new_signals: int, added: int, modified: int, errors: list[str
     history = safe_read(HISTORY)
     row = pd.DataFrame([{
         "date_utc": NOW_ISO,
-        "version": "V7.4",
+        "version": "V7.8",
         "type": "Veille hebdomadaire automatisée",
         "resultat": "Succès" if not errors else "Partiel",
         "nouveaux_prospects": added,
@@ -209,13 +213,15 @@ def append_history(new_signals: int, added: int, modified: int, errors: list[str
         HISTORY, index=False, encoding="utf-8-sig"
     )
 
-def run_sirene_connector() -> None:
+def run_sirene_connector() -> list[str]:
     from collect_sirene import main as collect_sirene
-    collect_sirene()
+    return collect_sirene()
 
 def main() -> None:
-    run_sirene_connector()
-    collected, errors = collect_signals()
+    SIGNALS.parent.mkdir(parents=True, exist_ok=True)
+    sirene_errors = run_sirene_connector()
+    collected, rss_errors = collect_signals()
+    errors = [f"SIRENE : {error}" for error in sirene_errors] + rss_errors
     merged, new = merge_signals(collected)
     merged.to_csv(SIGNALS, index=False, encoding="utf-8-sig")
     new.to_csv(NEW_SIGNALS, index=False, encoding="utf-8-sig")
